@@ -3,7 +3,7 @@ name: Publish
 "on":
   workflow_dispatch:
 
-# Publishes every artifact from a runner that can build it. Maven Central
+# Manual workflow: publishes every artifact from a runner that can build it. Maven Central
 # coordinates are immutable, so each publication is produced by exactly one
 # runner:
 #

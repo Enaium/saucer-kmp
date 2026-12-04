@@ -3,7 +3,7 @@ name: Test
 "on":
   workflow_dispatch:
 
-# Builds and tests every target on a runner that can build it, then publishes
+# Manual workflow: builds and tests every target, then publishes
 # the platform artifacts (and their signatures) to Maven Local.
 #
 # Required secrets for the signing check (optional for pull requests):
