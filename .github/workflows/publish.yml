@@ -178,9 +178,7 @@ jobs:
             libwebkitgtk-6.0-dev:arm64 \
             libgtk-4-dev:arm64 \
             libadwaita-1-dev:arm64 \
-            libjson-glib-dev:arm64 \
-            libglib2.0-dev-bin:arm64 \
-            libglib2.0-dev-bin-linux:arm64
+            libjson-glib-dev:arm64
           sudo apt-get install -y gcc-15-aarch64-linux-gnu g++-15-aarch64-linux-gnu \
             || sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
           if [ -x /usr/bin/aarch64-linux-gnu-gcc-15 ]; then
@@ -263,7 +261,7 @@ jobs:
             $jni = "publishToMavenCentral"
           }
           ./gradlew --no-daemon --stacktrace `
-            -Psigning.keyId="${{ secrets.SIGNING_KEY_ID }}" `
-            -Psigning.secretKeyRingFile="$env:RUNNER_TEMP\signing-key.gpg" `
-            -Psigning.password="${{ secrets.SIGNING_PASSWORD }}" `
+            "--project-prop=signing.keyId=${{ secrets.SIGNING_KEY_ID }}" `
+            "--project-prop=signing.secretKeyRingFile=$env:RUNNER_TEMP\signing-key.gpg" `
+            "--project-prop=signing.password=${{ secrets.SIGNING_PASSWORD }}" `
             ":jni-jvm-windows-x86_64:$jni"
