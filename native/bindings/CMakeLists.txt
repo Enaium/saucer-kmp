@@ -45,10 +45,21 @@ target_include_directories(saucer_c PUBLIC
 target_include_directories(saucer_c PRIVATE
     ${BINDINGS_DIR}/private
     ${BINDINGS_SUPPORT_DIR}/private
+    ${SAUCER_KMP_ROOT}/includes/saucer/include
+    ${SAUCER_KMP_ROOT}/includes/saucer/private
     ${BINDINGS_DIR}/modules/desktop/include/saucer
     ${BINDINGS_DIR}/modules/pdf/include/saucer
     ${BINDINGS_DIR}/modules/loop/include/saucer
 )
+
+# native.cpp includes saucer's platform "stable" headers. Their platform
+# dependencies are private to saucer, so bindings must pull the GTK/WebKit
+# include and link flags explicitly.
+if (UNIX AND NOT APPLE)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(saucer_bindings_gtk REQUIRED IMPORTED_TARGET gtk4 webkitgtk-6.0)
+    target_link_libraries(saucer_c PRIVATE PkgConfig::saucer_bindings_gtk)
+endif ()
 
 # native.cpp pulls in the platform "stable" module headers, which include
 # Objective-C frameworks on Apple platforms.
