@@ -1,5 +1,6 @@
 package cn.enaium.saucer
 
+import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -18,8 +19,14 @@ class SaucerJvmTest {
             assertEquals("https", url.scheme)
             assertEquals("example.com", url.host)
             assertEquals(8443, url.port)
-            assertEquals("user", url.user)
-            assertEquals("secret", url.password)
+            // GLib's g_uri_get_user() returns the whole userinfo (user:password)
+            // on Linux, while NSURL exposes the two components separately.
+            if (url.password == null) {
+                assertEquals("user:secret", url.user)
+            } else {
+                assertEquals("user", url.user)
+                assertEquals("secret", url.password)
+            }
             assertTrue(url.path.contains("some/path"))
             assertEquals("https://user:secret@example.com:8443/some/path", url.string)
         } finally {
@@ -29,11 +36,16 @@ class SaucerJvmTest {
 
     @Test
     fun fileUrlAndStashWork() {
-        val url = Url.fromPath("/tmp/saucer-kmp-test.txt")
+        val file = Files.createTempFile("saucer-kmp-test", ".txt")
         try {
-            assertEquals("file", url.scheme)
+            val url = Url.fromPath(file.toString())
+            try {
+                assertEquals("file", url.scheme)
+            } finally {
+                url.close()
+            }
         } finally {
-            url.close()
+            Files.deleteIfExists(file)
         }
 
         Stash.fromString("hello saucer").use { stash ->
