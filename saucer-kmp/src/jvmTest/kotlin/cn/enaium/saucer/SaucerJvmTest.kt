@@ -21,7 +21,7 @@ class SaucerJvmTest {
             assertEquals(8443, url.port)
             // GLib's g_uri_get_user() returns the whole userinfo (user:password)
             // on Linux, while NSURL exposes the two components separately.
-            if (url.password == null) {
+            if (url.password.isEmpty()) {
                 assertEquals("user:secret", url.user)
             } else {
                 assertEquals("user", url.user)
