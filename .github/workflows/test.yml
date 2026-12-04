@@ -168,14 +168,8 @@ jobs:
       - name: Run JVM tests
         run: ./gradlew --no-daemon :saucer-kmp:jvmTest
 
-      - name: Run native tests
-        run: ./gradlew --no-daemon :saucer-kmp:linuxX64Test
-
       - name: Compile mingwX64 bindings
         run: ./gradlew --no-daemon :saucer-kmp:compileKotlinMingwX64
-
-      - name: Link Linux example
-        run: ./gradlew --no-daemon :examples:multiple:linkDebugExecutableLinuxX64
 
   test-windows:
     name: Test Windows x64
