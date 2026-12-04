@@ -1,0 +1,152 @@
+diff -r saucer-bindings/modules/desktop/src/desktop.cpp saucer-c-fixed/modules/desktop/src/desktop.cpp
+--- saucer-bindings/modules/desktop/src/desktop.cpp	2026-12-02 18:24:41.436897923 +0800
++++ saucer-c-fixed/modules/desktop/src/desktop.cpp	2026-12-02 18:33:47.470993554 +0800
+@@ -30,7 +30,7 @@
+ 
+     if (!result.has_value() && error)
+     {
+-        *error = result.error().code();
++        *error = result.error().code;
+     }
+ 
+     if (!result.has_value())
+diff -r saucer-bindings/private/stash.impl.hpp saucer-c-fixed/private/stash.impl.hpp
+--- saucer-bindings/private/stash.impl.hpp	2026-12-02 18:24:41.438622626 +0800
++++ saucer-c-fixed/private/stash.impl.hpp	2026-12-02 18:31:17.221847611 +0800
+@@ -3,7 +3,7 @@
+ #include "stash.h"
+ #include "utils/opaque.hpp"
+ 
+-#include <saucer/stash/stash.hpp>
++#include <saucer/stash.hpp>
+ 
+ struct saucer_stash : saucer::bindings::opaque<saucer_stash, saucer::stash>
+ {
+diff -r saucer-bindings/src/app.cpp saucer-c-fixed/src/app.cpp
+--- saucer-bindings/src/app.cpp	2026-12-02 18:24:41.440523287 +0800
++++ saucer-c-fixed/src/app.cpp	2026-12-02 18:31:17.215672964 +0800
+@@ -84,7 +84,7 @@
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())
+diff -r saucer-bindings/src/icon.cpp saucer-c-fixed/src/icon.cpp
+--- saucer-bindings/src/icon.cpp	2026-12-02 18:24:41.440649537 +0800
++++ saucer-c-fixed/src/icon.cpp	2026-12-02 18:31:40.584974143 +0800
+@@ -12,7 +12,7 @@
+ 
+     saucer_stash *saucer_icon_data(saucer_icon *icon)
+     {
+-        return saucer_stash::from((*icon)->data());
++        return saucer_stash::from(saucer::stash::from((*icon)->data()));
+     }
+ 
+     void saucer_icon_save(saucer_icon *icon, const char *path)
+@@ -36,7 +36,7 @@
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())
+@@ -49,11 +49,11 @@
+ 
+     saucer_icon *saucer_icon_new_from_stash(saucer_stash *stash, int *error)
+     {
+-        auto rtn = saucer::icon::from(**stash);
++        auto rtn = saucer::icon::from((**stash).data());
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())
+diff -r saucer-bindings/src/stash.cpp saucer-c-fixed/src/stash.cpp
+--- saucer-bindings/src/stash.cpp	2026-12-02 18:24:41.441077661 +0800
++++ saucer-c-fixed/src/stash.cpp	2026-12-02 18:31:54.186526303 +0800
+@@ -4,12 +4,12 @@
+ {
+     const uint8_t *saucer_stash_data(saucer_stash *stash)
+     {
+-        return (*stash)->data();
++        return (*stash)->data().data();
+     }
+ 
+     size_t saucer_stash_size(saucer_stash *stash)
+     {
+-        return (*stash)->size();
++        return (*stash)->data().size();
+     }
+ 
+     void saucer_stash_free(saucer_stash *stash)
+@@ -24,7 +24,7 @@
+ 
+     saucer_stash *saucer_stash_new_from(uint8_t *data, size_t size)
+     {
+-        return saucer_stash::from(saucer::stash::from({data, data + size}));
++        return saucer_stash::from(saucer::stash::from(saucer::stash::vec{data, data + size}));
+     }
+ 
+     saucer_stash *saucer_stash_new_view(const uint8_t *data, size_t size)
+@@ -37,7 +37,7 @@
+         auto fn = [callback, userdata]()
+         {
+             auto *stash = callback(userdata);
+-            auto rtn    = **stash;
++            auto rtn    = std::move(**stash);
+             saucer_stash_free(stash);
+             return rtn;
+         };
+diff -r saucer-bindings/src/url.cpp saucer-c-fixed/src/url.cpp
+--- saucer-bindings/src/url.cpp	2026-12-02 18:24:41.441174536 +0800
++++ saucer-c-fixed/src/url.cpp	2026-12-02 18:31:17.218501997 +0800
+@@ -21,7 +21,7 @@
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())
+@@ -38,7 +38,7 @@
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())
+diff -r saucer-bindings/src/webview.cpp saucer-c-fixed/src/webview.cpp
+--- saucer-bindings/src/webview.cpp	2026-12-02 18:24:41.441287577 +0800
++++ saucer-c-fixed/src/webview.cpp	2026-12-02 18:31:17.218916496 +0800
+@@ -131,7 +131,7 @@
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())
+diff -r saucer-bindings/src/window.cpp saucer-c-fixed/src/window.cpp
+--- saucer-bindings/src/window.cpp	2026-12-02 18:24:41.441378952 +0800
++++ saucer-c-fixed/src/window.cpp	2026-12-02 18:31:17.219313369 +0800
+@@ -38,7 +38,7 @@
+ 
+         if (!rtn.has_value() && error)
+         {
+-            *error = rtn.error().code();
++            *error = rtn.error().code;
+         }
+ 
+         if (!rtn.has_value())

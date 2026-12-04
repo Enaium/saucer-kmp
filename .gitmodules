@@ -1,0 +1,15 @@
+[submodule "includes/saucer"]
+	path = includes/saucer
+	url = https://github.com/saucer/saucer.git
+[submodule "includes/bindings"]
+	path = includes/bindings
+	url = https://github.com/saucer/bindings.git
+[submodule "includes/desktop"]
+	path = includes/desktop
+	url = https://github.com/saucer/desktop.git
+[submodule "includes/pdf"]
+	path = includes/pdf
+	url = https://github.com/saucer/pdf.git
+[submodule "includes/loop"]
+	path = includes/loop
+	url = https://github.com/saucer/loop.git
