@@ -61,6 +61,19 @@ if (UNIX AND NOT APPLE)
     target_link_libraries(saucer_c PRIVATE PkgConfig::saucer_bindings_gtk)
 endif ()
 
+# WebView2's include directory and loader library are produced by saucer's
+# NuGet setup in the sibling saucer-build directory.
+if (WIN32)
+    file(GLOB saucer_webview2_roots "${CMAKE_BINARY_DIR}/saucer-build/nuget/packages/Microsoft.Web.WebView2.*")
+    foreach (saucer_webview2_root IN LISTS saucer_webview2_roots)
+        target_include_directories(saucer_c PRIVATE "${saucer_webview2_root}/build/native/include")
+        file(GLOB saucer_webview2_libs "${saucer_webview2_root}/build/native/x64/WebView2LoaderStatic.lib")
+        if (saucer_webview2_libs)
+            target_link_libraries(saucer_c PRIVATE ${saucer_webview2_libs})
+        endif ()
+    endforeach ()
+endif ()
+
 # native.cpp pulls in the platform "stable" module headers, which include
 # Objective-C frameworks on Apple platforms.
 if (APPLE)
