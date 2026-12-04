@@ -63,3 +63,6 @@ jobs:
         :examples:compose-wasm:linkDebugExecutableMacosX64
 
         '
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
