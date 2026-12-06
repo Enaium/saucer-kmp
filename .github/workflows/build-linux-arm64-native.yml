@@ -1,0 +1,73 @@
+name: Build Linux arm64 native
+
+"on":
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install ARM64 cross toolchain and WebKitGTK
+        run: |
+          sudo dpkg --add-architecture arm64
+          sudo tee /etc/apt/sources.list.d/ubuntu-arm64.sources >/dev/null <<'SOURCES'
+          Types: deb
+          URIs: http://ports.ubuntu.com/ubuntu-ports
+          Suites: resolute resolute-updates resolute-security
+          Components: main restricted universe multiverse
+          Architectures: arm64
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          SOURCES
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkitgtk-6.0-dev:arm64 \
+            libgtk-4-dev:arm64 \
+            libadwaita-1-dev:arm64 \
+            libjson-glib-dev:arm64
+          sudo apt-get install -y gcc-15-aarch64-linux-gnu g++-15-aarch64-linux-gnu
+          sudo ln -sf /usr/bin/aarch64-linux-gnu-gcc-15 /usr/local/bin/aarch64-linux-gnu-gcc
+          sudo ln -sf /usr/bin/aarch64-linux-gnu-g++-15 /usr/local/bin/aarch64-linux-gnu-g++
+
+      - name: Setup CMake
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: 4.5.0
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Linux arm64 native example
+        run: |
+          libstdcxx=$(aarch64-linux-gnu-g++ -print-file-name=libstdc++.so.6)
+          echo "Using $libstdcxx"
+          cat > /tmp/add-linker-opts.gradle <<'GRADLE'
+          allprojects {
+              tasks.matching { it.name == "linkDebugExecutableLinuxArm64" }.configureEach {
+                  doFirst {
+                      def extra = System.getenv("SAUCER_EXTRA_LINKER_OPTS")
+                      if (extra != null && !extra.isBlank()) {
+                          linkerOpts.add("-Wl,--no-as-needed")
+                          linkerOpts.add(extra)
+                      }
+                  }
+              }
+          }
+          GRADLE
+          SAUCER_EXTRA_LINKER_OPTS="$libstdcxx" ./gradlew -I /tmp/add-linker-opts.gradle :examples:embedding:linkDebugExecutableLinuxArm64 --no-daemon --stacktrace
+
+      - name: Upload native executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: embedding-linux-arm64
+          path: examples/embedding/build/bin/linuxArm64/debugExecutable/embedding.kexe
+          if-no-files-found: error

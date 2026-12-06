@@ -35,9 +35,7 @@ kotlin {
         macosX64 { binaries.executable() }
     } else if (hostOs.isLinux) {
         linuxX64 { binaries.executable() }
-        if (hostArch == "aarch64") {
-            linuxArm64 { binaries.executable() }
-        }
+        linuxArm64 { binaries.executable() }
     }
 
     targets.withType<KotlinNativeTarget>().configureEach {
