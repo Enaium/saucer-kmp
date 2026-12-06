@@ -49,7 +49,9 @@ jobs:
       - name: Build Linux arm64 native example
         run: |
           libstdcxx=$(aarch64-linux-gnu-g++ -print-file-name=libstdc++.so.6)
-          echo "Using $libstdcxx"
+          libgcc=$(aarch64-linux-gnu-g++ -print-file-name=libgcc_s.so.1)
+          libc=$(aarch64-linux-gnu-g++ -print-file-name=libc.so.6)
+          echo "Using $libstdcxx $libgcc $libc"
           cat > /tmp/add-linker-opts.gradle <<'GRADLE'
           allprojects {
               tasks.matching { it.name == "linkDebugExecutableLinuxArm64" }.configureEach {
@@ -57,13 +59,13 @@ jobs:
                       def extra = System.getenv("SAUCER_EXTRA_LINKER_OPTS")
                       if (extra != null && !extra.isBlank()) {
                           linkerOpts.add("-Wl,--no-as-needed")
-                          linkerOpts.add(extra)
+                          linkerOpts.addAll(extra.split("\\s+") as List)
                       }
                   }
               }
           }
           GRADLE
-          SAUCER_EXTRA_LINKER_OPTS="$libstdcxx" ./gradlew -I /tmp/add-linker-opts.gradle :examples:embedding:linkDebugExecutableLinuxArm64 --no-daemon --stacktrace
+          SAUCER_EXTRA_LINKER_OPTS="$libstdcxx $libgcc $libc" ./gradlew -I /tmp/add-linker-opts.gradle :examples:embedding:linkDebugExecutableLinuxArm64 --no-daemon --stacktrace
 
       - name: Upload native executable
         uses: actions/upload-artifact@v4
